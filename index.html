@@ -256,7 +256,7 @@ const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQ
 
 let role = null, peer = null, conn = null, ctx = null, dest = null, wakeLock = null, pingTimer = null;
 let code = '';
-let conns = [], delayNode = null, hostDelay = 0, guestCall = null, statTimer = null, jbPrev = null;                 // host: connected guests
+let conns = [], delayNode = null, hostDelay = 0, guestCall = null, statTimer = null, jbPrev = null, guestLat = 0;                 // host: connected guests
 let queue = [], orig = [], idx = -1, shuffleOn = false, repeatMode = 0;   // repeat: 0 off, 1 all, 2 one
 let _q0;   // host playback state
 let lastState = null, artMap = {}, oneWay = 0.05;        // guest view of host state
@@ -679,6 +679,7 @@ async function guestStats(){
     }
   } catch { return; }
   const v = jb + rtt / 2 + 0.03;     // buffer + one-way network + encode
+  guestLat = guestLat ? guestLat * .7 + v * .3 : v;
   conn.send({ t:'lat', v, relay });
   const lt = $('linkType'); lt.style.display = ''; lt.textContent = (relay ? 'Relay' : 'Direct') + ' · ' + Math.round(v * 1000) + ' ms';
 }
@@ -692,7 +693,7 @@ function guestMsg(d){
 }
 
 function leave(silent){
-  clearInterval(pingTimer); clearInterval(statTimer); guestCall = null; jbPrev = null;
+  clearInterval(pingTimer); clearInterval(statTimer); guestCall = null; jbPrev = null; guestLat = 0;
   if (delayNode) { delayNode.delayTime.value = 0; } hostDelay = 0; $('linkType').style.display = 'none';
   try { peer && peer.destroy(); } catch {}
   peer = null; conn = null; conns = []; role = null; lastState = null; artMap = {}; lyMap = {}; bgKey = '';
@@ -952,7 +953,7 @@ function renderLyrics(){
   lyricTick(true);
 }
 // The guest hears the stream a moment after the host's clock, so their highlight is nudged back to match.
-function lyricTime(){ const { cur } = timing(); return role === 'host' ? cur - hostDelay : cur - oneWay - 0.15; }
+function lyricTime(){ const { cur } = timing(); return role === 'host' ? cur - hostDelay : cur - (guestLat || oneWay + 0.15);   // both match what each phone is actually playing }
 function lyricTick(force){
   if (!lyricsOn || !lyLines.length) return;
   const m = Q()[IDX()], d = m && lyMap[m.id]; if (!d || !d.synced) return;
