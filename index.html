@@ -971,7 +971,7 @@ function lyricTick(force){
     el.classList.toggle('on', i === a); el.classList.toggle('near', near); el.classList.toggle('far', !near);
     if (el._d !== d) { el._d = d; el.style.setProperty('--d', d); }      // skip style writes that change nothing
   });
-  if (a >= 0 && Date.now() > lyUserScroll) setLyY(lyLines[a].offsetTop - $('lyrics').clientHeight * 0.1, true);
+  if (a >= 0 && Date.now() > lyUserScroll) setLyY(lyLines[a].offsetTop - $('lyrics').clientHeight * 0.17, true);
 }
 let glideId = 0;
 function glide(box, to){                 // slow ease-out scroll, like Apple's lyric movement
