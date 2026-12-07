@@ -953,7 +953,7 @@ function renderLyrics(){
   lyricTick(true);
 }
 // The guest hears the stream a moment after the host's clock, so their highlight is nudged back to match.
-function lyricTime(){ const { cur } = timing(); return role === 'host' ? cur - hostDelay : cur - (guestLat || oneWay + 0.15);   // both match what each phone is actually playing }
+function lyricTime(){ const { cur } = timing(); return role === 'host' ? cur - hostDelay : cur - (guestLat || oneWay + 0.15); }
 function lyricTick(force){
   if (!lyricsOn || !lyLines.length) return;
   const m = Q()[IDX()], d = m && lyMap[m.id]; if (!d || !d.synced) return;
