@@ -92,11 +92,14 @@
   @media (min-width:900px){
     body:has(#room:not(.hide)){max-width:1560px;padding-left:56px;padding-right:56px}
     #room{display:grid;grid-template-columns:minmax(320px,480px) minmax(0,1fr);column-gap:clamp(64px,9vw,160px);align-items:start}
-    #room>.top{grid-column:1/-1}
+    /* both top bars share one row: code + status on the left, Albums/Invite/Leave on the right */
+    #room>.top{grid-row:1;grid-column:1;min-width:0}
+    #room>.top+.top{grid-column:2;margin-top:12px!important}
+    #room .pl-l,#room .pl-r{grid-row:2}
     .pl-l{display:block;position:sticky;top:24px}
     .pl-r{display:block;min-width:0}
     #room #cover{display:block!important;width:100%;margin:8px 0 26px}
-    #room #lyrics{height:calc(100vh - 150px);margin:0 -8px;padding:18vh 8px 40vh}
+    #room #lyrics{height:calc(100vh - 150px);margin:0 -8px;padding:8vh 8px 40vh}
     #room #lyrics.hide+#upNext{margin-top:8px}
     #room .ly{font-size:clamp(30px,2.6vw,40px)}
     #room .ly.plain{font-size:24px}
@@ -104,11 +107,11 @@
     #room{grid-template-rows:auto 1fr;min-height:calc(100vh - 20px)}
     .pl-l{align-self:center;top:auto;position:static;padding-bottom:40px}
     /* one screen tall: the queue scrolls inside itself instead of the whole page, so the player never drifts down */
-    #room{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+    #room{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
     #room .pl-r{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
     #room #upNext{flex:none}
     /* short screens (768p laptops): shrink the whole left column with the height so the controls never fall off the bottom */
-    #room .pl-l{width:min(100%,max(240px,calc(100dvh - 300px)))}
+    #room .pl-l{width:min(100%,max(240px,calc(100dvh - 290px)))}
     #room #queue{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
     #room .ly{font-size:clamp(32px,3.3vw,50px);padding:16px 8px}
     #room #title{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0;color:rgba(255,255,255,.92)}
@@ -134,7 +137,7 @@
   .ctl .seg button.on{background:rgba(255,255,255,.93);color:rgba(58,58,60,.9)}
   .ctl .seg button svg{width:21px;height:21px;fill:currentColor}
   /* Apple Music-style lyrics */
-  #lyrics{position:relative;height:min(58vh,460px);overflow:hidden;touch-action:none;margin:6px -6px 10px;padding:24% 6px 55%;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  #lyrics{position:relative;height:min(58vh,460px);overflow:hidden;touch-action:none;margin:6px -6px 10px;padding:12% 6px 55%;scrollbar-width:none;-webkit-overflow-scrolling:touch;
     -webkit-mask-image:linear-gradient(transparent 0,#000 13%,#000 80%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 13%,#000 80%,transparent 100%)}
   #lyrics::-webkit-scrollbar{display:none}
   .lyin{will-change:transform;transform:translate3d(0,0,0)}
@@ -213,12 +216,11 @@
     <span class="code" id="roomCode"></span>
     <span class="pill" id="peers"></span>
     <span class="pill" id="linkType" style="display:none"></span>
-    <span class="sp"></span>
-    <button class="small" id="share">Invite</button>
   </div>
   <div class="top" style="margin-top:0">
     <button class="small hide" id="albumsBtn"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></span>Albums</button>
     <span class="sp"></span>
+    <button class="small" id="share">Invite</button>
     <button class="small" id="leave">Leave</button>
   </div>
 
@@ -969,7 +971,7 @@ function lyricTick(force){
     el.classList.toggle('on', i === a); el.classList.toggle('near', near); el.classList.toggle('far', !near);
     if (el._d !== d) { el._d = d; el.style.setProperty('--d', d); }      // skip style writes that change nothing
   });
-  if (a >= 0 && Date.now() > lyUserScroll) setLyY(lyLines[a].offsetTop - $('lyrics').clientHeight * 0.2, true);
+  if (a >= 0 && Date.now() > lyUserScroll) setLyY(lyLines[a].offsetTop - $('lyrics').clientHeight * 0.1, true);
 }
 let glideId = 0;
 function glide(box, to){                 // slow ease-out scroll, like Apple's lyric movement
