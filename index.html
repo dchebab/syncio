@@ -102,6 +102,11 @@
     #room #lyrics:not(.hide)~#upNext,#room #lyrics:not(.hide)~#queue{display:none}
     #room{grid-template-rows:auto 1fr;min-height:calc(100vh - 20px)}
     .pl-l{align-self:center;top:auto;position:static;padding-bottom:40px}
+    /* one screen tall: the queue scrolls inside itself instead of the whole page, so the player never drifts down */
+    #room{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+    #room .pl-r{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
+    #room #upNext{flex:none}
+    #room #queue{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
     #room .ly{font-size:clamp(32px,3.3vw,50px);padding:16px 8px}
     #room #title{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0;color:rgba(255,255,255,.92)}
     #room #artist{font-size:15px;min-height:0;margin:1px 0 18px;letter-spacing:-.005em;color:rgba(255,255,255,.55)}
