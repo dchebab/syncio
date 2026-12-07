@@ -70,6 +70,7 @@
   .ctl button{color:#fff;opacity:.92}
   .ctl #shuf{opacity:.5}
   .ctl #shuf.on{opacity:1;background:none}
+  .ctl #shuf.guest,.ctl #rpt.guest{visibility:hidden;pointer-events:none}
   .ctl #rpt{display:none;opacity:.5}
   .ctl #rpt.on{opacity:1}
   #rpt .one{display:none} #rpt.one .one{display:inline}
@@ -730,7 +731,7 @@ function render(){
   $('cover').classList.toggle('paused', !isPlaying());
   if ($('cover').dataset.k !== art.slice(-40) + art.length) { $('cover').src = art; $('cover').dataset.k = art.slice(-40) + art.length; }
   setPP(isPlaying());
-  $('shuf').classList.toggle('hide', role !== 'host');
+  $('shuf').classList.toggle('guest', role !== 'host');   // invisible placeholder, so prev/play/next sit exactly where the host's do
   $('shuf').classList.toggle('on', role === 'host' ? shuffleOn : false);
   $('rpt').classList.toggle('on', role === 'host' && repeatMode > 0); $('rpt').classList.toggle('one', role === 'host' && repeatMode === 2); $('rpt').classList.toggle('guest', role !== 'host');
   $('peers').textContent = role === 'host' ? (conns.length ? conns.length + ' listening' : 'waiting for friends…') : 'listening';
