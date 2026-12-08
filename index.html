@@ -741,7 +741,7 @@ function setFavicon(src){
 function render(){
   if (!role) return;
   const q = Q(), i = IDX(), m = q[i];
-  $('title').textContent = m ? m.title : 'Nothing playing';
+  $('title').textContent = m ? censor(m.title) : 'Nothing playing';
   $('artist').textContent = m ? m.artist + (m.album ? ' \u2014 ' + m.album : '') : '';
   const art = m ? artFor(m) : placeholder('S');
   $('cover').classList.toggle('paused', !isPlaying());
@@ -756,7 +756,7 @@ function render(){
   q.forEach((it, n) => {
     const li = document.createElement('li'); if (n === i) li.className = 'cur';
     const t = document.createElement('div'); t.className = 't';
-    const b = document.createElement('b'); b.textContent = it.title;
+    const b = document.createElement('b'); b.textContent = censor(it.title);
     const s = document.createElement('span'); s.textContent = it.artist;
     t.append(b, s); li.append(t);
     li.onclick = () => act('jump', n);
@@ -764,7 +764,7 @@ function render(){
   });
   if (m) {
     const n = m.album ? q.filter(t => t.album === m.album).length : 0;
-    document.title = n > 3 ? m.album + ' - ' + m.title : m.title + (m.artist ? ' - ' + m.artist : '');
+    document.title = censor(n > 3 ? m.album + ' - ' + m.title : m.title + (m.artist ? ' - ' + m.artist : ''));
   } else document.title = 'Syncio';
   setFavicon(m ? art : 'icon.svg');
   try { applyBg(art); } catch {}
@@ -819,6 +819,14 @@ async function lrcGet(path, params){
     return r.ok ? await r.json() : null;
   } catch { return null; } finally { clearTimeout(to); }
 }
+// Clean mode: mask strong words as first letter + asterisks ("f***"). Edit BAD to change the list.
+const BAD = [
+  '\\w*fuck\\w*', '\\w*shit\\w*', '\\w*bitch\\w*', '\\w*nigg\\w*', '\\w*cunt\\w*', 'motherf\\w*',
+  'ass(?:es|hole|holes|wipe)?', 'bastards?', 'damn(?:ed|it)?', 'goddamn\\w*', 'dick(?:s|head)?', 'cock(?:s|sucker)?',
+  'puss(?:y|ies)', 'whores?', 'sluts?', 'hoes?', 'fag(?:s|got|gots)?', 'retards?', 'tits?', 'titties', 'jizz', 'wank\\w*', 'twats?', 'pricks?'
+];
+const BAD_RE = new RegExp('\\b(?:' + BAD.join('|') + ')\\b', 'gi');
+const censor = t => (t || '').replace(BAD_RE, w => w[0] + '*'.repeat(w.length - 1));
 function parseLrc(txt){
   if (!txt) return null;
   let off = 0; const out = [];
@@ -958,13 +966,13 @@ function renderLyrics(){
   if (d.instrumental) return msg('Instrumental');
   if (!d.synced) {
     const n = document.createElement('div'); n.className = 'ly-note'; n.textContent = 'These lyrics aren\u2019t timed for this song.'; box.append(n);
-    d.plain.split(/\n/).forEach(t => { const el = document.createElement('div'); el.className = 'ly plain'; el.textContent = t || '\u00a0'; box.append(el); });
+    d.plain.split(/\n/).forEach(t => { const el = document.createElement('div'); el.className = 'ly plain'; el.textContent = censor(t) || '\u00a0'; box.append(el); });
     return;
   }
   d.synced.forEach(l => {
     const el = document.createElement('div'); el.className = 'ly';
-    if (l.w) { el.classList.add('wd'); l.w.forEach(w => { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w.s; el.append(sp); }); }
-    else if (l.s) el.textContent = l.s;
+    if (l.w) { el.classList.add('wd'); l.w.forEach(w => { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = censor(w.s); el.append(sp); }); }
+    else if (l.s) el.textContent = censor(l.s);
     else { el.classList.add('gap'); el.innerHTML = '<i></i><i></i><i></i>'; }
     el.onclick = () => act('seek', Math.max(0, l.t));
     box.append(el); lyLines.push(el);
