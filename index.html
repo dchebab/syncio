@@ -91,7 +91,7 @@
   #room>.top{order:0} #cover{order:1} #lyrics{order:2} #title{order:3} #artist{order:4} #seek{order:5} .times{order:6} .ctl{order:7} #upNext{order:8} #queue{order:9}
   @media (min-width:900px){
     body:has(#room:not(.hide)){max-width:1560px;padding-left:56px;padding-right:56px}
-    #room{display:grid;grid-template-columns:minmax(320px,480px) minmax(0,1fr);column-gap:clamp(64px,9vw,160px);align-items:start}
+    #room{display:grid;grid-template-columns:min(480px,max(240px,calc(100dvh - 290px))) minmax(0,1fr);column-gap:clamp(64px,9vw,160px);align-items:start}
     /* both top bars share one row: code + status on the left, Albums/Invite/Leave on the right */
     #room>.top{grid-row:1;grid-column:1;min-width:0}
     #room>.top+.top{grid-column:2;margin-top:12px!important}
@@ -111,7 +111,7 @@
     #room .pl-r{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
     #room #upNext{flex:none}
     /* short screens (768p laptops): shrink the whole left column with the height so the controls never fall off the bottom */
-    #room .pl-l{width:min(100%,max(240px,calc(100dvh - 290px)))}
+    #room .pl-l{width:100%}
     #room #queue{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
     #room .ly{font-size:clamp(32px,3.3vw,50px);padding:16px 8px}
     #room #title{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0;color:rgba(255,255,255,.92)}
@@ -994,7 +994,7 @@ function lyricTick(force){
     el.classList.toggle('on', i === a); el.classList.toggle('near', near); el.classList.toggle('far', !near);
     if (el._d !== d) { el._d = d; el.style.setProperty('--d', d); }      // skip style writes that change nothing
   });
-  if (a >= 0 && Date.now() > lyUserScroll) setLyY(lyLines[a].offsetTop - $('lyrics').clientHeight * 0.17, true);
+  if (a >= 0 && Date.now() > lyUserScroll) setLyY(lyLines[a].offsetTop - $('lyrics').clientHeight * 0.27, true);
 }
 let glideId = 0;
 function glide(box, to){                 // slow ease-out scroll, like Apple's lyric movement
